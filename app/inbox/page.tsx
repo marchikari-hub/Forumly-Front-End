@@ -43,6 +43,7 @@ export default function InboxPage() {
   const mark = async (body: { id?: number; all?: boolean }) => {
     setList((l) => l.map((n) => (body.all || n.id === body.id ? { ...n, unread: false } : n)));
     await fetch("/api/inbox", { method: "PATCH", body: JSON.stringify(body) });
+    window.dispatchEvent(new Event("forumly:inbox"));
   };
 
   const messageText = (m: string) => {

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Sidebar from "./sidebar";
 import { RightSidebarInfo } from "./RightSidebarInfo";
+import InboxBadge from "./InboxBadge";
 
 const FULL_SCREEN_ROUTES = ["/login", "/register"];
 
@@ -22,6 +23,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
     return (
         <div className="app-container">
+        <InboxBadge />
         <Sidebar />
         <main className="main-content">{children}</main>
         <aside className="right-sidebar">
