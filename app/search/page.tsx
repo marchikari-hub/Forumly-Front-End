@@ -3,12 +3,14 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Comment, CommentHit, Item, UserHit } from "@/lib/types";
+import { useForumContent } from "../components/ForumContent";
 import "./search.css";
 
 type Tab = "all" | "posts" | "community" | "comments" | "users";
 
 function SearchView() {
   const router = useRouter();
+  const { t, lang } = useForumContent();
   const q = (useSearchParams().get("q") || "").trim();
   const [input, setInput] = useState(q);
   const [items, setItems] = useState<Item[]>([]);
@@ -21,13 +23,6 @@ function SearchView() {
   const [reportItem, setReportItem] = useState<Item | null>(null);
   const [reason, setReason] = useState("spam");
   const [toast, setToast] = useState("");
-  const [lang, setLang] = useState<"id" | "en">("id");
-
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("forumly_lang_v1") === "en") setLang("en");
-    } catch {}
-  }, []);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/search?q=" + encodeURIComponent(q), { cache: "no-store" });
@@ -80,7 +75,7 @@ function SearchView() {
     if (!reportItem) return;
     await post(`/api/items/${reportItem.id}/report`, { reason });
     setReportItem(null);
-    setToast("Laporan berhasil dikirim.");
+    setToast(t("Laporan berhasil dikirim.", "Report submitted."));
     setTimeout(() => setToast(""), 2500);
   };
 
@@ -91,11 +86,11 @@ function SearchView() {
 
   const countOf = (c: Item["category"]) => items.filter((i) => i.category === c).length;
   const tabs: [Tab, string, number][] = [
-    ["all", "Semua", items.length + commentHits.length + users.length],
-    ["posts", "Posts", countOf("posts")],
-    ["community", "Communities", countOf("community")],
-    ["comments", "Comments", commentHits.length],
-    ["users", "Users", users.length],
+    ["all", t("Semua", "All"), items.length + commentHits.length + users.length],
+    ["posts", t("Postingan", "Posts"), countOf("posts")],
+    ["community", t("Komunitas", "Communities"), countOf("community")],
+    ["comments", t("Komentar", "Comments"), commentHits.length],
+    ["users", t("Pengguna", "Users"), users.length],
   ];
 
   const shownItems =
@@ -103,7 +98,7 @@ function SearchView() {
   const showComments = tab === "all" || tab === "comments";
   const showUsers = tab === "all" || tab === "users";
   const isEmpty =
-    shownItems.length === 0&&
+    shownItems.length === 0 &&
     (!showComments || commentHits.length === 0) &&
     (!showUsers || users.length === 0);
 
@@ -111,11 +106,11 @@ function SearchView() {
   const metaOf = (it: Item) => (lang === "en" ? it.metaEn : it.meta);
 
   const body = (it: Item) => {
-    const text = lang === "en" ? it.contentEn : it.content;
+    const content = lang === "en" ? it.contentEn : it.content;
     if (it.imageUrl) {
       return (
         <>
-          {text}
+          {content}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={it.imageUrl} alt={titleOf(it)} />
         </>
@@ -124,7 +119,7 @@ function SearchView() {
     if (it.videoUrl) {
       return (
         <>
-          {text}
+          {content}
           <video controls preload="metadata" src={it.videoUrl} />
         </>
       );
@@ -140,7 +135,12 @@ function SearchView() {
     if (it.kind === "link" && /^https?:\/\/\S+$/i.test(it.content)) {
       return <a href={it.content} target="_blank" rel="noopener noreferrer">{it.content}</a>;
     }
-    return text;
+    return content;
+  };
+
+  const viewPost = (title: string) => {
+    setTab("posts");
+    router.push("/search?q=" + encodeURIComponent(title));
   };
 
   return (
@@ -156,11 +156,11 @@ function SearchView() {
           <input
             className="sr-search-input"
             name="q"
-            placeholder="Cari post, komunitas, komentar, atau pengguna..."
+            placeholder={t("Cari post, komunitas, komentar, atau pengguna...", "Search posts, communities, comments, or users...")}
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
-          <button type="submit" className="sr-search-btn">Cari</button>
+          <button type="submit" className="sr-search-btn">{t("Cari", "Search")}</button>
         </form>
 
         <div className="sr-filter-tabs">
@@ -183,22 +183,24 @@ function SearchView() {
               <div className="sr-card-footer">
                 {it.category === "community" ? (
                   <button type="button" className="sr-join-btn" onClick={() => join(it)}>
-                    {it.joined ? "Joined" : "Join"}
+                    {it.joined ? t("Bergabung", "Joined") : t("Gabung", "Join")}
                   </button>
                 ) : (
                   <>
                     <button type="button" className={`btn-action btn-like${it.liked ? " active" : ""}`} onClick={() => react(it, "like")}>
-                      ♥ Suka ({it.likes})
+                      ♥ {t("Suka", "Like")} ({it.likes})
                     </button>
                     <button type="button" className={`btn-action btn-dislike${it.disliked ? " active" : ""}`} onClick={() => react(it, "dislike")}>
-                      Tidak Suka ({it.dislikes})
+                      {t("Tidak Suka", "Dislike")} ({it.dislikes})
                     </button>
                     {it.category === "posts" && (
                       <button type="button" className="btn-action btn-comment" onClick={() => openThread(it)}>
-                        Komentar ({it.commentCount})
+                        {t("Komentar", "Comments")} ({it.commentCount})
                       </button>
                     )}
-                    <button type="button" className="btn-action btn-report" onClick={() => setReportItem(it)}>Laporkan</button>
+                    <button type="button" className="btn-action btn-report" onClick={() => setReportItem(it)}>
+                      {t("Laporkan", "Report")}
+                    </button>
                   </>
                 )}
               </div>
@@ -210,19 +212,12 @@ function SearchView() {
               <div key={`c-${c.id}`} className="sr-card">
                 <div className="sr-card-header">
                   <span className="sr-subreddit">{c.author}</span>
-                  <span className="sr-author">{" "}• komentar di &quot;{c.postTitle}&quot;</span>
+                  <span className="sr-author">{" "}• {t("komentar di", "comment on")} &quot;{c.postTitle}&quot;</span>
                 </div>
                 <p className="sr-snippet">{c.text}</p>
                 <div className="sr-card-footer">
-                  <button
-                    type="button"
-                    className="sr-join-btn"
-                    onClick={() => {
-                      setTab("posts");
-                      router.push("/search?q=" + encodeURIComponent(c.postTitle));
-                    }}
-                  >
-                    Lihat post
+                  <button type="button" className="sr-join-btn" onClick={() => viewPost(c.postTitle)}>
+                    {t("Lihat post", "View post")}
                   </button>
                 </div>
               </div>
@@ -234,24 +229,19 @@ function SearchView() {
                 <div className="sr-card-header">
                   <span className="sr-subreddit">u/{u.username}</span>
                 </div>
-                <p className="sr-snippet">{u.posts} post • {u.comments} komentar</p>
+                <p className="sr-snippet">
+                  {u.posts} {t("postingan", "posts")} • {u.comments} {t("komentar", "comments")}
+                </p>
                 <div className="sr-card-footer">
-                  <button
-                    type="button"
-                    className="sr-join-btn"
-                    onClick={() => {
-                      setTab("posts");
-                      router.push("/search?q=" + encodeURIComponent(u.username));
-                    }}
-                  >
-                    Lihat post
+                  <button type="button" className="sr-join-btn" onClick={() => viewPost(u.username)}>
+                    {t("Lihat post", "View posts")}
                   </button>
                 </div>
               </div>
             ))}
         </div>
 
-        <p className={`sr-no-results${isEmpty ? " show" : ""}`}>Tidak ada hasil yang cocok.</p>
+        <p className={`sr-no-results${isEmpty ? " show" : ""}`}>{t("Tidak ada hasil yang cocok.", "No matching results.")}</p>
       </main>
 
       <div className={`sr-modal${thread ? " show" : ""}`} onClick={(e) => e.target === e.currentTarget && setThread(null)}>
@@ -261,13 +251,15 @@ function SearchView() {
             <button type="button" onClick={() => setThread(null)}>&times;</button>
           </div>
           <div>
-            {comments.length === 0 && <p className="sr-empty-comment">Belum ada komentar.</p>}
+            {comments.length === 0 && <p className="sr-empty-comment">{t("Belum ada komentar.", "No comments yet.")}</p>}
             {comments.map((c) => (
               <div key={c.id} className="sr-comment">
                 <strong>{c.author}</strong>
                 <p>{c.text}</p>
                 {c.mine && (
-                  <button type="button" className="sr-comment-del" onClick={() => delComment(c.id)}>Hapus</button>
+                  <button type="button" className="sr-comment-del" onClick={() => delComment(c.id)}>
+                    {t("Hapus", "Delete")}
+                  </button>
                 )}
               </div>
             ))}
@@ -275,12 +267,12 @@ function SearchView() {
           <div className="sr-comment-form">
             <input
               type="text"
-              placeholder="Tulis komentar..."
+              placeholder={t("Tulis komentar...", "Write a comment...")}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendComment()}
             />
-            <button type="button" onClick={sendComment}>Kirim</button>
+            <button type="button" onClick={sendComment}>{t("Kirim", "Send")}</button>
           </div>
         </div>
       </div>
@@ -288,16 +280,20 @@ function SearchView() {
       <div className={`sr-modal${reportItem ? " show" : ""}`} onClick={(e) => e.target === e.currentTarget && setReportItem(null)}>
         <div className="sr-modal-card">
           <div className="sr-modal-header">
-            <h3>Laporkan Konten</h3>
+            <h3>{t("Laporkan Konten", "Report Content")}</h3>
             <button type="button" onClick={() => setReportItem(null)}>&times;</button>
           </div>
-          <p>{reportItem ? "Laporkan: " + titleOf(reportItem) : "Pilih alasan melaporkan:"}</p>
+          <p>
+            {reportItem
+              ? `${t("Laporkan", "Report")}: ${titleOf(reportItem)}`
+              : t("Pilih alasan melaporkan:", "Choose a reason:")}
+          </p>
           <select className="sr-report-select" value={reason} onChange={(e) => setReason(e.target.value)}>
-            <option value="spam">Spam / Penipuan</option>
-            <option value="hate">Ujaran Kebencian / SARA</option>
-            <option value="inappropriate">Konten Tidak Layak</option>
+            <option value="spam">{t("Spam / Penipuan", "Spam / Scam")}</option>
+            <option value="hate">{t("Ujaran Kebencian / SARA", "Hate Speech")}</option>
+            <option value="inappropriate">{t("Konten Tidak Layak", "Inappropriate Content")}</option>
           </select>
-          <button type="button" className="sr-report-submit" onClick={sendReport}>Kirim Laporan</button>
+          <button type="button" className="sr-report-submit" onClick={sendReport}>{t("Kirim Laporan", "Submit Report")}</button>
         </div>
       </div>
       <div className={`sr-toast${toast ? " show" : ""}`}>{toast}</div>
