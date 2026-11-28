@@ -47,6 +47,7 @@ export async function GET(req: Request) {
     liked: !!r.liked,
     disliked: !!r.disliked,
     joined: !!r.joined,
+    mine: !!me && r.category === "posts" && r.author === me && !r.source_id,
   }));
 
   const users = db
