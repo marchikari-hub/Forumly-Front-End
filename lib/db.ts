@@ -90,6 +90,15 @@ function init(): DatabaseSync {
       text TEXT, created_at INTEGER
     );
     CREATE TABLE IF NOT EXISTS joined (user TEXT, item_id INTEGER, PRIMARY KEY (user, item_id));
+    CREATE TABLE IF NOT EXISTS contact_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      status TEXT DEFAULT 'unread'
+    );
   `);
 
   addColumn(db, "notifications", "user", "TEXT");
