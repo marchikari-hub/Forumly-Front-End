@@ -7,6 +7,7 @@ import { useForumContent } from "../components/ForumContent";
 import "./search.css";
 
 type Tab = "all" | "posts" | "community" | "comments" | "users";
+type Sort = "newest" | "popular" | "commented";
 
 function SearchView() {
   const router = useRouter();
@@ -23,6 +24,10 @@ function SearchView() {
   const [reportItem, setReportItem] = useState<Item | null>(null);
   const [reason, setReason] = useState("spam");
   const [toast, setToast] = useState("");
+  const [sort, setSort] = useState<Sort>("newest");
+  const [editItem, setEditItem] = useState<Item | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editContent, setEditContent] = useState("");
 
   const load = useCallback(async () => {
     const res = await fetch("/api/search?q=" + encodeURIComponent(q), { cache: "no-store" });
@@ -71,12 +76,44 @@ function SearchView() {
     if (thread) loadComments(thread.id);
   };
 
+  const showToast = (message: string) => {
+    setToast(message);
+    setTimeout(() => setToast(""), 2500);
+  };
+
+  const openEdit = (it: Item) => {
+    setEditItem(it);
+    setEditTitle(it.title);
+    setEditContent(it.content);
+  };
+
+  const saveEdit = async () => {
+    if (!editItem) return;
+    const res = await fetch(`/api/posts/${editItem.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ title: editTitle, content: editContent }),
+    });
+    if (res.status === 401) return router.push("/login");
+    if (!res.ok) return alert((await res.json()).error || t("Gagal menyimpan perubahan.", "Failed to save changes."));
+    setEditItem(null);
+    showToast(t("Postingan berhasil diperbarui.", "Post updated."));
+    load();
+  };
+
+  const deletePost = async (it: Item) => {
+    if (!confirm(t("Hapus postingan ini? Tindakan ini tidak bisa dibatalkan.", "Delete this post? This cannot be undone."))) return;
+    const res = await fetch(`/api/posts/${it.id}`, { method: "DELETE" });
+    if (res.status === 401) return router.push("/login");
+    if (!res.ok) return alert((await res.json()).error || t("Gagal menghapus postingan.", "Failed to delete post."));
+    showToast(t("Postingan berhasil dihapus.", "Post deleted."));
+    load();
+  };
+
   const sendReport = async () => {
     if (!reportItem) return;
     await post(`/api/items/${reportItem.id}/report`, { reason });
     setReportItem(null);
-    setToast(t("Laporan berhasil dikirim.", "Report submitted."));
-    setTimeout(() => setToast(""), 2500);
+    showToast(t("Laporan berhasil dikirim.", "Report submitted."));
   };
 
   const join = async (it: Item) => {
@@ -93,8 +130,14 @@ function SearchView() {
     ["users", t("Pengguna", "Users"), users.length],
   ];
 
-  const shownItems =
+  const filteredItems =
     tab === "all" ? items : tab === "posts" || tab === "community" ? items.filter((i) => i.category === tab) : [];
+  const shownItems =
+    sort === "popular"
+      ? [...filteredItems].sort((a, b) => b.likes - a.likes)
+      : sort === "commented"
+        ? [...filteredItems].sort((a, b) => b.commentCount - a.commentCount)
+        : filteredItems;
   const showComments = tab === "all" || tab === "comments";
   const showUsers = tab === "all" || tab === "users";
   const isEmpty =
@@ -171,6 +214,15 @@ function SearchView() {
           ))}
         </div>
 
+        <div className="sr-sort-row">
+          <label htmlFor="sr-sort">{t("Urutkan", "Sort by")}</label>
+          <select id="sr-sort" className="sr-sort-select" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <option value="newest">{t("Terbaru", "Newest")}</option>
+            <option value="popular">{t("Terpopuler", "Most liked")}</option>
+            <option value="commented">{t("Terbanyak komentar", "Most commented")}</option>
+          </select>
+        </div>
+
         <div className="sr-results">
           {shownItems.map((it) => (
             <div key={it.id} className="sr-card">
@@ -201,6 +253,16 @@ function SearchView() {
                     <button type="button" className="btn-action btn-report" onClick={() => setReportItem(it)}>
                       {t("Laporkan", "Report")}
                     </button>
+                    {it.mine && (
+                      <>
+                        <button type="button" className="btn-action btn-edit" onClick={() => openEdit(it)}>
+                          {t("Edit", "Edit")}
+                        </button>
+                        <button type="button" className="btn-action btn-delete" onClick={() => deletePost(it)}>
+                          {t("Hapus", "Delete")}
+                        </button>
+                      </>
+                    )}
                   </>
                 )}
               </div>
@@ -296,6 +358,43 @@ function SearchView() {
           <button type="button" className="sr-report-submit" onClick={sendReport}>{t("Kirim Laporan", "Submit Report")}</button>
         </div>
       </div>
+
+      <div className={`sr-modal${editItem ? " show" : ""}`} onClick={(e) => e.target === e.currentTarget && setEditItem(null)}>
+        <div className="sr-modal-card">
+          <div className="sr-modal-header">
+            <h3>{t("Edit Postingan", "Edit Post")}</h3>
+            <button type="button" onClick={() => setEditItem(null)}>&times;</button>
+          </div>
+          <input
+            className="sr-edit-input"
+            maxLength={300}
+            placeholder={t("Judul", "Title")}
+            value={editTitle}
+            onChange={(e) => setEditTitle(e.target.value)}
+          />
+          {editItem?.kind === "text" && (
+            <textarea
+              className="sr-edit-textarea"
+              placeholder={t("Teks", "Text")}
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+            />
+          )}
+          {editItem?.kind === "link" && (
+            <input
+              className="sr-edit-input"
+              placeholder="URL (https://...)"
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+            />
+          )}
+          <div className="sr-edit-actions">
+            <button type="button" className="sr-edit-cancel" onClick={() => setEditItem(null)}>{t("Batal", "Cancel")}</button>
+            <button type="button" className="sr-edit-save" onClick={saveEdit}>{t("Simpan", "Save")}</button>
+          </div>
+        </div>
+      </div>
+
       <div className={`sr-toast${toast ? " show" : ""}`}>{toast}</div>
     </div>
   );
