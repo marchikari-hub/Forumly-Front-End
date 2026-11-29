@@ -62,7 +62,6 @@
 }
 
 .settings-tab:focus-visible,
-.settings-theme-option:focus-visible,
 .settings-save-button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -123,43 +122,6 @@
 .settings-field textarea:focus {
   border-color: var(--accent);
   outline: 2px solid color-mix(in srgb, var(--accent) 20%, transparent);
-}
-
-.settings-theme-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 16px 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.settings-theme-options legend {
-  width: 100%;
-  margin-bottom: 8px;
-  color: var(--text-main);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.settings-theme-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 13px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--input-bg);
-  color: var(--text-main);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.settings-theme-option.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 .settings-toggle-row {
