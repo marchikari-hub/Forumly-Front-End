@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, FormEvent } from "react";
 
 export default function LoginPage() {
@@ -56,6 +57,10 @@ export default function LoginPage() {
         <button type="submit" className="btn btn-primary w-100" disabled={loading}>
           {loading ? "Memproses..." : "Masuk"}
         </button>
+
+        <p style={{ color: "var(--text-muted)", textAlign: "center", marginTop: 16, marginBottom: 0 }}>
+          Belum punya akun? <Link href="/register" style={{ color: "var(--accent)" }}>Daftar</Link>
+        </p>
       </form>
     </div>
   );

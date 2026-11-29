@@ -361,4 +361,79 @@
   .sr-title {
     font-size: 15px;
   }
+
+  .sr-sort-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.sr-sort-select {
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-main);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sr-card-footer .btn-delete {
+  color: var(--danger);
+}
+
+.sr-edit-input,
+.sr-edit-textarea {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-main);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+
+.sr-edit-input:focus,
+.sr-edit-textarea:focus {
+  border-color: var(--accent);
+}
+
+.sr-edit-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.sr-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sr-edit-cancel,
+.sr-edit-save {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sr-edit-cancel {
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-main);
+}
+
+.sr-edit-save {
+  border: none;
+  background: var(--accent);
+  color: #ffffff;
+}
 }

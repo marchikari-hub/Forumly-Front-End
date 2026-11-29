@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
-import Sidebar from "./components/sidebar";
+import AppShell from "./components/AppShell";
 import { ForumContentProvider } from "./components/ForumContent";
-import { RightSidebarInfo } from "./components/RightSidebarInfo";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -34,13 +33,7 @@ export default function RootLayout({
     <html lang="id" translate="no" data-theme="light">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <ForumContentProvider>
-          <div className="app-container">
-            <Sidebar />
-            <main className="main-content">{children}</main>
-            <aside className="right-sidebar">
-              <RightSidebarInfo />
-            </aside>
-          </div>
+          <AppShell>{children}</AppShell>
         </ForumContentProvider>
       </body>
     </html>

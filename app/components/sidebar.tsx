@@ -86,13 +86,31 @@ export default function Sidebar() {
           </Link>
           <Link
             href="/whats-new"
-            className={`nav-item ${pathname === "/whats-new" ? "active" : ""}`}
+            className={`nav-item ${
+              pathname === "/whats-new" ? "active" : ""
+            }`}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
           >
-            {t("Pembaruan", "What's New")}
+            <span>{t("Pembaruan", "What's New")}</span>
+
+            <span
+              style={{
+                background: "var(--accent)",
+                color: "#fff",
+                fontSize: 9,
+                fontWeight: 800,
+                padding: "3px 7px",
+                borderRadius: 10,
+              }}
+            >
+              NEW
+            </span>
           </Link>
-          <Link href="/about" className={`nav-item ${pathname === "/about" ? "active" : ""}`}>
-            {t("Tentang", "About")}
-          </Link>
+
           <Link
             href="/settings"
             className={`nav-item ${pathname === "/settings" ? "active" : ""}`}

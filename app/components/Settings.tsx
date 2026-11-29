@@ -5,19 +5,16 @@ import {
   Bell,
   CheckCircle2,
   Lock,
-  Moon,
   Save,
   ShieldCheck,
-  Sun,
   User,
 } from "lucide-react";
 import "./settings.css";
 
-type SettingsTab = "profile" | "preferences" | "notifications" | "security";
+type SettingsTab = "profile" | "notifications" | "security";
 
 const tabs: { id: SettingsTab; label: string; icon: typeof User }[] = [
   { id: "profile", label: "Profile Details", icon: User },
-  { id: "preferences", label: "Preferences", icon: Sun },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "security", label: "Security", icon: Lock },
 ];
@@ -29,7 +26,6 @@ export default function Settings() {
     username: "Marchella",
     email: "marchella@example.com",
     bio: "Computer Science student & developer.",
-    theme: "dark",
     emailNotifications: true,
     pushNotifications: false,
     twoFactor: false,
@@ -101,36 +97,6 @@ export default function Settings() {
                   }
                 />
               </label>
-            </div>
-          )}
-
-          {activeTab === "preferences" && (
-            <div className="settings-panel">
-              <div className="settings-panel-heading">
-                <h2>Appearance &amp; Display</h2>
-                <p>Choose how Forumly looks on your device.</p>
-              </div>
-              <fieldset className="settings-theme-options">
-                <legend>Interface Theme</legend>
-                <button
-                  type="button"
-                  className={`settings-theme-option${formData.theme === "light" ? " active" : ""}`}
-                  aria-pressed={formData.theme === "light"}
-                  onClick={() => setFormData({ ...formData, theme: "light" })}
-                >
-                  <Sun aria-hidden="true" size={17} />
-                  Light
-                </button>
-                <button
-                  type="button"
-                  className={`settings-theme-option${formData.theme === "dark" ? " active" : ""}`}
-                  aria-pressed={formData.theme === "dark"}
-                  onClick={() => setFormData({ ...formData, theme: "dark" })}
-                >
-                  <Moon aria-hidden="true" size={17} />
-                  Dark
-                </button>
-              </fieldset>
             </div>
           )}
 
