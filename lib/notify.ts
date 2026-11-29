@@ -9,6 +9,7 @@ type NotifyInput = {
     snippet?: string;
     itemId?: number | null;
     dedupe?: boolean;
+    type?: "notification" | "messages";
 };
 
 export function notify(n: NotifyInput) {
@@ -25,5 +26,5 @@ export function notify(n: NotifyInput) {
 
     db.prepare(
         "INSERT INTO notifications (user,type,icon,actor,message,community,snippet,item_id,created_at,is_read) VALUES (?,?,?,?,?,?,?,?,?,0)"
-    ).run(n.to, "notification", n.icon, `u/${n.actor}`, n.message, n.community ?? null, n.snippet ?? "", n.itemId ?? null, Date.now());
-    }
+    ).run(n.to, n.type ?? "notification", n.icon, `u/${n.actor}`, n.message, n.community ?? null, n.snippet ?? "", n.itemId ?? null, Date.now());
+}

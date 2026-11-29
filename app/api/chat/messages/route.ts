@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getUser, unauthorized } from "@/lib/auth";
+import { notify } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -90,12 +91,36 @@ export async function POST(req: Request) {
   if (target.username.toLowerCase() === me.toLowerCase())
     return NextResponse.json({ error: "tidak bisa chat dengan diri sendiri" }, { status: 400 });
 
-  db.prepare("INSERT INTO messages (sender, receiver, text, created_at) VALUES (?,?,?,?)").run(
+    db.prepare("INSERT INTO messages (sender, receiver, text, created_at) VALUES (?,?,?,?)").run(
     me,
     target.username,
     text,
     Date.now()
   );
+
+  const snippet = text.slice(0, 120);
+  const existing = db
+    .prepare(
+      "SELECT id FROM notifications WHERE user = ? AND actor = ? AND type = 'messages' AND is_read = 0"
+    )
+    .get(target.username, `u/${me}`) as { id: number } | undefined;
+
+  if (existing) {
+    db.prepare("UPDATE notifications SET snippet = ?, created_at = ? WHERE id = ?").run(
+      snippet,
+      Date.now(),
+      existing.id
+    );
+  } else {
+    notify({
+      to: target.username,
+      actor: me,
+      icon: "💬",
+      message: "sent you a direct message",
+      snippet,
+      type: "messages",
+    });
+  }
   return NextResponse.json({ ok: true });
 }
 
