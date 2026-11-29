@@ -7,6 +7,7 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
+import { usePathname } from "next/navigation";
 import {
   Lang,
   ForumPost,
@@ -70,6 +71,7 @@ export function ForumContentProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const [lang, setLangState] = useState<Lang>("id");
   const [posts, setPosts] = useState<ForumPost[]>(INITIAL_POSTS);
   const [communities, setCommunities] =
@@ -100,8 +102,8 @@ export function ForumContentProvider({
     return () => {
       cancelled = true;
     };
-  }, []);
-  
+  }, [pathname]);
+
   useEffect(() => {
     if (!reportNotice) return;
     const timer = setTimeout(() => setReportNotice(null), 2600);
