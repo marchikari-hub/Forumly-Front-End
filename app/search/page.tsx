@@ -116,6 +116,11 @@ function SearchView() {
     showToast(t("Laporan berhasil dikirim.", "Report submitted."));
   };
 
+  const favorite = async (it: Item) => {
+    await post(`/api/items/${it.id}/favorite`);
+    load();
+  };
+
   const join = async (it: Item) => {
     await post(`/api/items/${it.id}/join`);
     load();
@@ -248,6 +253,11 @@ function SearchView() {
                     {it.category === "posts" && (
                       <button type="button" className="btn-action btn-comment" onClick={() => openThread(it)}>
                         {t("Komentar", "Comments")} ({it.commentCount})
+                      </button>
+                    )}
+                    {it.category === "posts" && (
+                      <button type="button" className={`btn-action btn-fav${it.favorited ? " active" : ""}`} onClick={() => favorite(it)}>
+                        {it.favorited ? `★ ${t("Tersimpan", "Saved")}` : `☆ ${t("Favorit", "Favorite")}`}
                       </button>
                     )}
                     <button type="button" className="btn-action btn-report" onClick={() => setReportItem(it)}>

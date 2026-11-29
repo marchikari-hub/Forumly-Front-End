@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useForumContent, ForumPost, CommentItem } from "./ForumContent";
 import CommentSection from "./CommentSection";
+import { useFavorites } from "@/lib/useFavorites";
 
 interface GenrePostCardProps {
   post: ForumPost;
@@ -17,6 +18,7 @@ export default function GenrePostCard({
 }: GenrePostCardProps) {
   const { t, getPostText, toggleLikePost, toggleDislikePost } =
     useForumContent();
+  const { isFavorite, toggle: toggleFavorite } = useFavorites();
   const [openComment, setOpenComment] = useState(false);
 
   const text = getPostText(post);
@@ -83,6 +85,15 @@ export default function GenrePostCard({
           onClick={() => setOpenComment((prev) => !prev)}
         >
           {t("Komentar", "Comments")} ({post.comments.length})
+        </button>
+        <button
+          type="button"
+          className={`btn-action${isFavorite(post.id) ? " active" : ""}`}
+          onClick={() => toggleFavorite(post.id)}
+        >
+          {isFavorite(post.id)
+            ? `★ ${t("Tersimpan", "Saved")}`
+            : `☆ ${t("Favorit", "Favorite")}`}
         </button>
         <button
           type="button"

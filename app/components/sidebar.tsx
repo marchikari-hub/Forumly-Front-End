@@ -11,6 +11,19 @@ export default function Sidebar() {
   const pathname = usePathname();
   const { lang, setLang, t } = useForumContent();
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [username, setUsername] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setUsername(d.username ?? null))
+      .catch(() => {});
+  }, [pathname]);
+
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/login";
+  };
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
@@ -86,31 +99,13 @@ export default function Sidebar() {
           </Link>
           <Link
             href="/whats-new"
-            className={`nav-item ${
-              pathname === "/whats-new" ? "active" : ""
-            }`}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
+            className={`nav-item ${pathname === "/whats-new" ? "active" : ""}`}
           >
-            <span>{t("Pembaruan", "What's New")}</span>
-
-            <span
-              style={{
-                background: "var(--accent)",
-                color: "#fff",
-                fontSize: 9,
-                fontWeight: 800,
-                padding: "3px 7px",
-                borderRadius: 10,
-              }}
-            >
-              NEW
-            </span>
+            {t("Pembaruan", "What's New")}
           </Link>
-
+          <Link href="/about" className={`nav-item ${pathname === "/about" ? "active" : ""}`}>
+            {t("Tentang", "About")}
+          </Link>
           <Link
             href="/settings"
             className={`nav-item ${pathname === "/settings" ? "active" : ""}`}
@@ -171,6 +166,29 @@ export default function Sidebar() {
           >
             EN
           </button>
+        </div>
+
+        <div style={{ marginBottom: "8px" }}>
+          {username ? (
+            <button
+              type="button"
+              onClick={logout}
+              className="btn-sidebar-theme"
+              style={{ width: "100%" }}
+              title={username}
+            >
+              {t("Keluar", "Log out")} ({username})
+            </button>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" }}>
+              <Link href="/login" className="btn-sidebar-theme" style={{ textAlign: "center", textDecoration: "none" }}>
+                {t("Masuk", "Log in")}
+              </Link>
+              <Link href="/register" className="btn-sidebar-theme" style={{ textAlign: "center", textDecoration: "none" }}>
+                {t("Daftar", "Sign up")}
+              </Link>
+            </div>
+          )}
         </div>
 
         <div className="sidebar-actions">

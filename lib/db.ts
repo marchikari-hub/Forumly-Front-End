@@ -9,6 +9,7 @@ export const ME = "Gracia";
 const SEED_USERS = ["Brandon", "Jericho", "Marchella", "Jony"];
 
 const dir = path.join(process.cwd(), "data");
+fs.mkdirSync(dir, { recursive: true });
 
 const g = globalThis as unknown as { forumlyDb?: DatabaseSync };
 
@@ -59,9 +60,7 @@ function seedStatic(db: DatabaseSync) {
 }
 
 function init(): DatabaseSync {
-  fs.mkdirSync(dir, { recursive: true });
   const db = new DatabaseSync(path.join(dir, "forumly.db"));
-  db.exec("PRAGMA busy_timeout = 10000");
   db.exec("PRAGMA journal_mode = WAL");
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -100,6 +99,19 @@ function init(): DatabaseSync {
       text TEXT NOT NULL,
       created_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS favorites (
+      user TEXT NOT NULL, item_id INTEGER NOT NULL, created_at INTEGER,
+      PRIMARY KEY (user, item_id)
+    );
+    CREATE TABLE IF NOT EXISTS contact_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      status TEXT DEFAULT 'unread'
+    );
   `);
 
   addColumn(db, "notifications", "user", "TEXT");
@@ -130,6 +142,7 @@ function init(): DatabaseSync {
     DELETE FROM comments WHERE item_id NOT IN (SELECT id FROM items);
     DELETE FROM reactions WHERE item_id NOT IN (SELECT id FROM items);
     DELETE FROM joined WHERE item_id NOT IN (SELECT id FROM items);
+    DELETE FROM favorites WHERE item_id NOT IN (SELECT id FROM items);
   `);
 
   seedStatic(db);
@@ -147,17 +160,7 @@ function init(): DatabaseSync {
   return db;
 }
 
-function getDb(): DatabaseSync {
-  return g.forumlyDb ?? (g.forumlyDb = init());
-}
-
-export const db: DatabaseSync = new Proxy({} as DatabaseSync, {
-  get(_target, prop) {
-    const real = getDb();
-    const value = real[prop as keyof DatabaseSync];
-    return typeof value === "function" ? value.bind(real) : value;
-  },
-});
+export const db = g.forumlyDb ?? (g.forumlyDb = init());
 
 export function timeAgo(ts: number): string {
   const s = Math.max(1, Math.floor((Date.now() - ts) / 1000));
