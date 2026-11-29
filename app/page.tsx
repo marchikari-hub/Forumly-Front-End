@@ -9,6 +9,7 @@ import {
 } from "./components/ForumContent";
 import CommentSection from "./components/CommentSection";
 import ReportModal from "./components/ReportModal";
+import { useFavorites } from "@/lib/useFavorites";
 
 interface ReportingCommentState {
   post: ForumPost;
@@ -26,6 +27,7 @@ export default function HomePage() {
     submitCommentReport,
   } = useForumContent();
 
+  const { isFavorite, toggle: toggleFavorite } = useFavorites();
   const [searchQuery, setSearchQuery] = useState("");
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
   const [reportingPost, setReportingPost] = useState<ForumPost | null>(null);
@@ -148,6 +150,15 @@ export default function HomePage() {
                   onClick={() => toggleCommentPanel(post.id)}
                 >
                   {t("Komentar", "Comments")} ({post.comments.length})
+                </button>
+                <button
+                  type="button"
+                  className={`btn-action${isFavorite(post.id) ? " active" : ""}`}
+                  onClick={() => toggleFavorite(post.id)}
+                >
+                  {isFavorite(post.id)
+                    ? `★ ${t("Tersimpan", "Saved")}`
+                    : `☆ ${t("Favorit", "Favorite")}`}
                 </button>
                 <button
                   type="button"

@@ -55,6 +55,7 @@ export async function DELETE(_: Request, { params }: { params: { id: string } })
     db.prepare("DELETE FROM comments WHERE item_id = ?").run(id);
     db.prepare("DELETE FROM reactions WHERE item_id = ?").run(id);
     db.prepare("DELETE FROM joined WHERE item_id = ?").run(id);
+    db.prepare("DELETE FROM favorites WHERE item_id = ?").run(id);
     db.prepare("DELETE FROM notifications WHERE item_id = ?").run(id);
     db.prepare("DELETE FROM items WHERE id = ?").run(id);
     db.exec("COMMIT");
