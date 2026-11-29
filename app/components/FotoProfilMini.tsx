@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useFotoProfil } from "../../lib/fotoprofile";
+import { useCurrentUser } from "../../lib/useCurrentUser";
 
 export default function FotoProfilMini() {
   const { foto } = useFotoProfil();
+  const { username } = useCurrentUser();
 
   return (
     <Link href="/profile" title="Profil" style={{ display: "flex", flexShrink: 0 }}>
@@ -34,7 +36,7 @@ export default function FotoProfilMini() {
             fontWeight: "bold",
           }}
         >
-          G
+          {username ? username.charAt(0).toUpperCase() : "?"}
         </div>
       )}
     </Link>
