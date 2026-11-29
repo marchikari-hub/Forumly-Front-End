@@ -274,3 +274,469 @@
     transparent 4px
   );
 }
+.bubble {
+  position: relative;
+}
+
+.menuWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.tombolTitik {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.tombolTitik:hover,
+.tombolTitik[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--hover);
+}
+.tombolTitik:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.headerMenu {
+  margin-left: auto;
+}
+
+.menuPesan {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  transform: translateY(-50%);
+  margin-right: 4px;
+}
+
+.menuPopup {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 50;
+  min-width: 160px;
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.menuPesan .menuPopup {
+  top: 50%;
+  right: 100%;
+  transform: translateY(-50%);
+  margin-right: 4px;
+}
+
+:global([data-theme="dark"]) .menuPopup {
+  background: #150c37;
+  box-shadow: var(--glow), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: inherit;
+}
+.menuItem:hover {
+  background: var(--active);
+}
+.menuBahaya {
+  color: #e11d48;
+}
+
+.bubble.bubbleStiker {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px 6px;
+}
+.bubbleStiker .waktu {
+  color: var(--muted);
+}
+.teksStiker {
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.panelStiker {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-2);
+}
+.stikerBtn {
+  font-size: 26px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 4px 0;
+}
+.stikerBtn:hover {
+  background: var(--active);
+}
+.tombolStiker {
+  font-size: 24px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0 4px;
+  align-self: center;
+}
+.infoEdit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 20px;
+  font-size: 13px;
+  color: var(--accent);
+  border-top: 1px solid var(--border);
+}
+.infoEdit button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .panelStiker {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+.bubble {
+  position: relative;
+}
+.menuWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.tombolTitik {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.tombolTitik:hover,
+.tombolTitik[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--hover);
+}
+.tombolTitik:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.headerMenu {
+  margin-left: auto;
+}
+
+.menuPesan {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  transform: translateY(-50%);
+  margin-right: 4px;
+}
+
+.menuPopup {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 50;
+  min-width: 160px;
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+.menuPesan .menuPopup {
+  top: 50%;
+  right: 100%;
+  transform: translateY(-50%);
+  margin-right: 4px;
+}
+
+:global([data-theme="dark"]) .menuPopup {
+  background: #150c37;
+  box-shadow: var(--glow), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: inherit;
+}
+.menuItem:hover {
+  background: var(--active);
+}
+.menuBahaya {
+  color: #e11d48;
+}
+.bubble.bubbleStiker {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px 6px;
+}
+.bubbleStiker .waktu {
+  color: var(--muted);
+}
+.teksStiker {
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.panelStiker {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-2);
+}
+.stikerBtn {
+  font-size: 26px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 4px 0;
+}
+.stikerBtn:hover {
+  background: var(--active);
+}
+.tombolStiker {
+  font-size: 24px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0 4px;
+  align-self: center;
+}
+.infoEdit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 20px;
+  font-size: 13px;
+  color: var(--accent);
+  border-top: 1px solid var(--border);
+}
+.infoEdit button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .panelStiker {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+.bintang {
+  color: #f5b301;
+  font-size: 0.95em;
+}
+
+.avatarLink {
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+}
+.avatarLink:hover .avatar {
+  filter: brightness(1.15);
+}
+.avatarLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.bubble {
+  position: relative;
+}
+
+.menuWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.tombolTitik {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.tombolTitik:hover,
+.tombolTitik[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--hover);
+}
+.tombolTitik:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.headerMenu {
+  margin-left: auto;
+}
+
+.menuPesan {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  transform: translateY(-50%);
+  margin-right: 4px;
+}
+
+.menuPopup {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 50;
+  min-width: 160px;
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.menuPesan .menuPopup {
+  top: 50%;
+  right: 100%;
+  transform: translateY(-50%);
+  margin-right: 4px;
+}
+
+:global([data-theme="dark"]) .menuPopup {
+  background: #150c37;
+  box-shadow: var(--glow), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.menuItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: inherit;
+}
+.menuItem:hover {
+  background: var(--active);
+}
+.menuBahaya {
+  color: #e11d48;
+}
+
+.bubble.bubbleStiker {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px 6px;
+}
+.bubbleStiker .waktu {
+  color: var(--muted);
+}
+.teksStiker {
+  font-size: 44px;
+  line-height: 1.1;
+}
+.panelStiker {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--panel-2);
+}
+.stikerBtn {
+  font-size: 26px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 4px 0;
+}
+.stikerBtn:hover {
+  background: var(--active);
+}
+
+.tombolStiker {
+  font-size: 24px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0 4px;
+  align-self: center;
+}
+
+.infoEdit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 20px;
+  font-size: 13px;
+  color: var(--accent);
+  border-top: 1px solid var(--border);
+}
+.infoEdit button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .panelStiker {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.bintang {
+  color: #f5b301;
+  font-size: 0.95em;
+}

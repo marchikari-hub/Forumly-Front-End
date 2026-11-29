@@ -161,8 +161,8 @@ export default function AboutPage() {
         <h3 style={gayaJudulKartu}>{t("Tim Pengembang", "Development Team")}</h3>
         <p style={gayaTeks}>
           {t(
-            "Forumly dikembangkan oleh Gracia Christy Songgigilan,Jericho Steve Angdev,Brandon Wesley,Marchella Yonansyah,Joshua Eben Haezer.",
-            "Forumly is developed by Gracia Christy Songgigilan,Jericho Steve Angdev,Brandon Wesley,Marchella Yonansyah,Joshua Eben Haezer."
+            "Forumly dikembangkan oleh Gracia Christy Songgigilan,Jeriko Steve Angdev,Brandon Wesley,Marchella Yonansyah,Joshua Eben Haezer.",
+            "Forumly is developed by Gracia Christy Songgigilan,Jeriko Steve Angdev,Brandon Wesley,Marchella Yonansyah,Joshua Eben Haezer."
           )}
         </p>
       </section>

@@ -6,6 +6,8 @@ import { INITIAL_POSTS, INITIAL_COMMUNITIES } from "@/app/data/forumData";
 
 export const ME = "Gracia";
 
+const SEED_USERS = ["Brandon", "Jericho", "Marchella", "Jony"];
+
 const dir = path.join(process.cwd(), "data");
 fs.mkdirSync(dir, { recursive: true });
 
@@ -90,6 +92,13 @@ function init(): DatabaseSync {
       text TEXT, created_at INTEGER
     );
     CREATE TABLE IF NOT EXISTS joined (user TEXT, item_id INTEGER, PRIMARY KEY (user, item_id));
+    CREATE TABLE IF NOT EXISTS messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      sender TEXT NOT NULL COLLATE NOCASE,
+      receiver TEXT NOT NULL COLLATE NOCASE,
+      text TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
   `);
 
   addColumn(db, "notifications", "user", "TEXT");
@@ -104,6 +113,14 @@ function init(): DatabaseSync {
   if (count(db, "users") === 0) {
     db.prepare("INSERT INTO users (username,password_hash,created_at) VALUES (?,?,?)")
       .run(ME, hashPassword(process.env.SEED_PASSWORD || "gracia123"), Date.now());
+  }
+
+  const hasUser = db.prepare("SELECT 1 FROM users WHERE username = ?");
+  const insUser = db.prepare("INSERT INTO users (username,password_hash,created_at) VALUES (?,?,?)");
+  for (const name of SEED_USERS) {
+    if (!hasUser.get(name)) {
+      insUser.run(name, hashPassword(process.env.SEED_PASSWORD || "forumly123"), Date.now());
+    }
   }
 
   db.exec(`
