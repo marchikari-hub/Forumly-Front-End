@@ -91,10 +91,6 @@ export default function HomePage() {
         {t("Diskusi Terbaru", "Latest Discussions")}
       </h2>
 
-      <h2 className="feed-title">
-        {t("Diskusi Terbaru", "Latest Discussions")}
-      </h2>
-
       {filteredPosts.length > 0 ? (
         filteredPosts.map((post) => {
           const text = getPostText(post);
