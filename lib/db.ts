@@ -9,7 +9,6 @@ export const ME = "Gracia";
 const SEED_USERS = ["Brandon", "Jericho", "Marchella", "Jony"];
 
 const dir = path.join(process.cwd(), "data");
-fs.mkdirSync(dir, { recursive: true });
 
 const g = globalThis as unknown as { forumlyDb?: DatabaseSync };
 
@@ -60,7 +59,9 @@ function seedStatic(db: DatabaseSync) {
 }
 
 function init(): DatabaseSync {
+  fs.mkdirSync(dir, { recursive: true });
   const db = new DatabaseSync(path.join(dir, "forumly.db"));
+  db.exec("PRAGMA busy_timeout = 10000");
   db.exec("PRAGMA journal_mode = WAL");
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -122,6 +123,8 @@ function init(): DatabaseSync {
   addColumn(db, "items", "meta_en", "TEXT");
   addColumn(db, "items", "image_url", "TEXT");
   addColumn(db, "items", "video_url", "TEXT");
+  addColumn(db, "users", "email", "TEXT");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email COLLATE NOCASE)");
 
   if (count(db, "users") === 0) {
     db.prepare("INSERT INTO users (username,password_hash,created_at) VALUES (?,?,?)")
@@ -142,7 +145,6 @@ function init(): DatabaseSync {
     DELETE FROM comments WHERE item_id NOT IN (SELECT id FROM items);
     DELETE FROM reactions WHERE item_id NOT IN (SELECT id FROM items);
     DELETE FROM joined WHERE item_id NOT IN (SELECT id FROM items);
-    DELETE FROM favorites WHERE item_id NOT IN (SELECT id FROM items);
   `);
 
   seedStatic(db);
@@ -160,7 +162,17 @@ function init(): DatabaseSync {
   return db;
 }
 
-export const db = g.forumlyDb ?? (g.forumlyDb = init());
+function getDb(): DatabaseSync {
+  return g.forumlyDb ?? (g.forumlyDb = init());
+}
+
+export const db: DatabaseSync = new Proxy({} as DatabaseSync, {
+  get(_target, prop) {
+    const real = getDb();
+    const value = real[prop as keyof DatabaseSync];
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
 
 export function timeAgo(ts: number): string {
   const s = Math.max(1, Math.floor((Date.now() - ts) / 1000));

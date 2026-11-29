@@ -9,6 +9,7 @@ import CameraProfile from "../components/CameraProfile";
 import { useForumContent } from "../components/ForumContent";
 import styles from "./profile.module.css";
 import { useFotoProfil } from "../../lib/fotoprofile";
+import { useCurrentUser } from "../../lib/useCurrentUser";
 
 type Post = {
   id: number;
@@ -142,8 +143,9 @@ const gayaKartuBalasan = {
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { t } = useForumContent();
+  const { t, lang } = useForumContent();
   const { foto, simpanFoto } = useFotoProfil();
+  const { username, email, createdAt, ready } = useCurrentUser();
   const [showCamera, setShowCamera] = useState(false);
   const [daftarPost, setDaftarPost] = useState<Post[]>(postAwal);
   const [komentarMap, setKomentarMap] = useState<Record<number, Komentar[]>>({});
@@ -152,8 +154,18 @@ export default function ProfilePage() {
   const [teksBalas, setTeksBalas] = useState<Record<string, string>>({});
   const [siapSimpan, setSiapSimpan] = useState(false);
 
-  const nama = "graciacs.14052008";
-  const email = "graciacs.14052008@gmail.com";
+  const nama = username ?? "";
+  const bergabung = createdAt
+    ? `${t("Bergabung sejak", "Joined")} ${new Date(createdAt).toLocaleDateString(
+        lang === "en" ? "en-US" : "id-ID",
+        { day: "numeric", month: "long", year: "numeric" }
+      )}`
+    : "";
+
+  // Not logged in -> go to login.
+  useEffect(() => {
+    if (ready && !username) router.push("/login");
+  }, [ready, username, router]);
 
   const muatPost = async () => {
     try {
@@ -164,7 +176,7 @@ export default function ProfilePage() {
         ? data
         : data.items ?? data.posts ?? data.results ?? [];
       const milik: Post[] = rows
-        .filter((r) => r.author === nama)
+        .filter((r) => r.mine === true)
         .map((r) => ({
           id: Number(r.id),
           judul: String(r.title ?? ""),
@@ -180,36 +192,41 @@ export default function ProfilePage() {
   };
 
   useEffect(() => {
+    if (!username) return;
+    setSiapSimpan(false);
+    setKomentarMap({});
+    setDaftarPost(postAwal);
     try {
-      const komentarTersimpan = localStorage.getItem(KUNCI_KOMENTAR);
+      const komentarTersimpan = localStorage.getItem(`${KUNCI_KOMENTAR}:${username}`);
       if (komentarTersimpan) setKomentarMap(JSON.parse(komentarTersimpan));
-      const postTersimpan = localStorage.getItem(KUNCI_POST);
+      const postTersimpan = localStorage.getItem(`${KUNCI_POST}:${username}`);
       if (postTersimpan) {
         const parsed: Post[] = JSON.parse(postTersimpan);
         if (Array.isArray(parsed) && parsed.length > 0) setDaftarPost(parsed);
       }
     } catch {}
     setSiapSimpan(true);
-  }, []);
+  }, [username]);
 
   useEffect(() => {
-    muatPost();
-  }, []);
+    if (username) muatPost();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [username]);
 
   useEffect(() => {
-    if (!siapSimpan) return;
+    if (!siapSimpan || !username) return;
     try {
-      localStorage.setItem(KUNCI_KOMENTAR, JSON.stringify(komentarMap));
+      localStorage.setItem(`${KUNCI_KOMENTAR}:${username}`, JSON.stringify(komentarMap));
     } catch {}
-  }, [komentarMap, siapSimpan]);
+  }, [komentarMap, siapSimpan, username]);
 
   useEffect(() => {
-    if (!siapSimpan) return;
+    if (!siapSimpan || !username) return;
     if (daftarPost.some((p) => p.asli)) return;
     try {
-      localStorage.setItem(KUNCI_POST, JSON.stringify(daftarPost));
+      localStorage.setItem(`${KUNCI_POST}:${username}`, JSON.stringify(daftarPost));
     } catch {}
-  }, [daftarPost, siapSimpan]);
+  }, [daftarPost, siapSimpan, username]);
 
   const gantiFoto = (file: File) => {
     const reader = new FileReader();
@@ -374,7 +391,8 @@ export default function ProfilePage() {
       <main className={styles.wadah}>
         <Hero
           nama={nama}
-          email={email}
+          email={email ?? undefined}
+          bergabung={bergabung}
           foto={foto}
           jumlahPost={daftarPost.length}
           onGantiFoto={gantiFoto}

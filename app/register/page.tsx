@@ -5,6 +5,7 @@ import { useState, FormEvent } from "react";
 
 export default function RegisterPage() {
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
@@ -22,7 +23,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, email, password }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -53,6 +54,12 @@ export default function RegisterPage() {
         <div style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 16 }}>
           3–20 karakter: huruf, angka, titik, atau garis bawah.
         </div>
+
+        <label htmlFor="email" className="form-label">Email</label>
+        <input
+          id="email" type="email" className="form-control mb-3" autoComplete="email"
+          value={email} onChange={(e) => setEmail(e.target.value)}
+        />
 
         <label htmlFor="password" className="form-label">Password</label>
         <input
