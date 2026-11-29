@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useForumContent } from "./ForumContent";
 
 interface CreateCommunityModalProps {
   isOpen: boolean;
@@ -13,6 +14,7 @@ export default function CreateCommunityModal({
   onClose,
   onSubmit,
 }: CreateCommunityModalProps) {
+  const { t } = useForumContent();
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
 
@@ -61,12 +63,20 @@ export default function CreateCommunityModal({
             borderBottom: "1px solid var(--border-color)",
           }}
         >
-          <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "var(--text-main)" }}>
-            Buat Komunitas
+          <h3
+            style={{
+              margin: 0,
+              fontSize: "16px",
+              fontWeight: 700,
+              color: "var(--text-main)",
+            }}
+          >
+            {t("Buat Komunitas", "Create Community")}
           </h3>
           <button
             type="button"
             onClick={onClose}
+            aria-label={t("Tutup", "Close")}
             style={{
               background: "none",
               border: "none",
@@ -82,7 +92,12 @@ export default function CreateCommunityModal({
 
         <form
           onSubmit={handleSubmit}
-          style={{ padding: "20px 24px 24px 24px", display: "flex", flexDirection: "column", gap: "16px" }}
+          style={{
+            padding: "20px 24px 24px 24px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+          }}
         >
           <div>
             <label
@@ -94,11 +109,14 @@ export default function CreateCommunityModal({
                 color: "var(--text-muted)",
               }}
             >
-              Nama Komunitas
+              {t("Nama Komunitas", "Community Name")}
             </label>
             <input
               type="text"
-              placeholder="Contoh: Pemrograman Web"
+              placeholder={t(
+                "Contoh: Pemrograman Web",
+                "e.g., Web Programming"
+              )}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="search-input"
@@ -116,10 +134,13 @@ export default function CreateCommunityModal({
                 color: "var(--text-muted)",
               }}
             >
-              Deskripsi
+              {t("Deskripsi", "Description")}
             </label>
             <textarea
-              placeholder="Jelaskan tujuan komunitas..."
+              placeholder={t(
+                "Jelaskan tujuan komunitas...",
+                "Describe the community purpose..."
+              )}
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               rows={3}
@@ -129,8 +150,12 @@ export default function CreateCommunityModal({
           </div>
 
           <div style={{ marginTop: "8px" }}>
-            <button type="submit" className="btn btn-primary" style={{ width: "100%", padding: "11px" }}>
-              Simpan
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ width: "100%", padding: "11px" }}
+            >
+              {t("Simpan", "Save")}
             </button>
           </div>
         </form>

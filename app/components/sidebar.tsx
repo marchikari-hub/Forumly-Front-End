@@ -58,13 +58,20 @@ export default function Sidebar() {
         </div>
 
         <nav className="nav-group">
-          <span className="nav-title">{t("NAVIGASI UTAMA", "MAIN NAVIGATION")}</span>
-          <Link href="/" className={`nav-item ${pathname === "/" ? "active" : ""}`}>
+          <span className="nav-title">
+            {t("NAVIGASI UTAMA", "MAIN NAVIGATION")}
+          </span>
+          <Link
+            href="/"
+            className={`nav-item ${pathname === "/" ? "active" : ""}`}
+          >
             {t("Beranda", "Home")}
           </Link>
           <Link
             href="/explore"
-            className={`nav-item ${pathname.startsWith("/explore") ? "active" : ""}`}
+            className={`nav-item ${
+              pathname.startsWith("/explore") ? "active" : ""
+            }`}
           >
             {t("Explore Topik", "Explore Topics")}
           </Link>
@@ -76,14 +83,23 @@ export default function Sidebar() {
           </Link>
 
           <span className="nav-title">{t("HALAMAN UTAMA", "MAIN PAGES")}</span>
-          <Link href="/posts" className={`nav-item ${pathname === "/posts" ? "active" : ""}`}>
+          <Link
+            href="/posts"
+            className={`nav-item ${pathname === "/posts" ? "active" : ""}`}
+          >
             {t("Postingan", "Posts")}
           </Link>
-          <Link href="/saved" className={`nav-item ${pathname === "/saved" ? "active" : ""}`}>
+          <Link
+            href="/saved"
+            className={`nav-item ${pathname === "/saved" ? "active" : ""}`}
+          >
             {t("Tersimpan", "Saved")}
           </Link>
-          <Link href="/search" className={`nav-item ${pathname === "/search" ? "active" : ""}`}>
-          {t("Pencarian", "Search")}
+          <Link
+            href="/search"
+            className={`nav-item ${pathname === "/search" ? "active" : ""}`}
+          >
+            {t("Pencarian", "Search")}
           </Link>
           <Link
             href="/create-post"
@@ -91,10 +107,16 @@ export default function Sidebar() {
           >
             {t("Buat Post", "Create Post")}
           </Link>
-          <Link href="/chat" className={`nav-item ${pathname === "/chat" ? "active" : ""}`}>
+          <Link
+            href="/chat"
+            className={`nav-item ${pathname === "/chat" ? "active" : ""}`}
+          >
             {t("Chat", "Chat")}
           </Link>
-          <Link href="/inbox" className={`nav-item ${pathname === "/inbox" ? "active" : ""}`}>
+          <Link
+            href="/inbox"
+            className={`nav-item ${pathname === "/inbox" ? "active" : ""}`}
+          >
             {t("Inbox", "Inbox")}
           </Link>
           <Link
@@ -103,7 +125,10 @@ export default function Sidebar() {
           >
             {t("Pembaruan", "What's New")}
           </Link>
-          <Link href="/about" className={`nav-item ${pathname === "/about" ? "active" : ""}`}>
+          <Link
+            href="/about"
+            className={`nav-item ${pathname === "/about" ? "active" : ""}`}
+          >
             {t("Tentang", "About")}
           </Link>
           <Link
@@ -180,11 +205,25 @@ export default function Sidebar() {
               {t("Keluar", "Log out")} ({username})
             </button>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" }}>
-              <Link href="/login" className="btn-sidebar-theme" style={{ textAlign: "center", textDecoration: "none" }}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: "6px",
+              }}
+            >
+              <Link
+                href="/login"
+                className="btn-sidebar-theme"
+                style={{ textAlign: "center", textDecoration: "none" }}
+              >
                 {t("Masuk", "Log in")}
               </Link>
-              <Link href="/register" className="btn-sidebar-theme" style={{ textAlign: "center", textDecoration: "none" }}>
+              <Link
+                href="/register"
+                className="btn-sidebar-theme"
+                style={{ textAlign: "center", textDecoration: "none" }}
+              >
                 {t("Daftar", "Sign up")}
               </Link>
             </div>
@@ -197,11 +236,15 @@ export default function Sidebar() {
             onClick={toggleTheme}
             className="btn-sidebar-theme"
           >
-            {isDarkMode ? t("Mode Terang", "Light Mode") : t("Mode Gelap", "Dark Mode")}
+            {isDarkMode
+              ? t("Mode Terang", "Light Mode")
+              : t("Mode Gelap", "Dark Mode")}
           </button>
           <Link
             href="/settings"
-            className={`btn-sidebar-settings${pathname === "/settings" ? " active" : ""}`}
+            className={`btn-sidebar-settings${
+              pathname === "/settings" ? " active" : ""
+            }`}
             aria-label={t("Pengaturan", "Settings")}
             title={t("Pengaturan", "Settings")}
           >
@@ -212,3 +255,5 @@ export default function Sidebar() {
     </aside>
   );
 }
+
+
