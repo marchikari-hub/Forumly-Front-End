@@ -9,6 +9,7 @@ import {
 } from "./components/ForumContent";
 import CommentSection from "./components/CommentSection";
 import ReportModal from "./components/ReportModal";
+import WhatsNewCard from "./components/WhatsNewCard";
 
 interface ReportingCommentState {
   post: ForumPost;
@@ -71,6 +72,24 @@ export default function HomePage() {
           {t("Cari", "Search")}
         </button>
       </form>
+
+      <WhatsNewCard
+        announcementId="announcement-001"
+        title={t(
+          "Ada sesuatu yang baru di Forumly!",
+          "Something new is happening on Forumly!"
+        )}
+        description={t(
+          "Temukan peningkatan dan fitur terbaru kami untuk pengalaman berdiskusi yang lebih baik.",
+          "Discover our latest improvements and features for a better discussion experience."
+        )}
+        href="/explore"
+        linkLabel={t("Jelajahi sekarang", "Explore now")}
+      />
+
+      <h2 className="feed-title">
+        {t("Diskusi Terbaru", "Latest Discussions")}
+      </h2>
 
       <h2 className="feed-title">
         {t("Diskusi Terbaru", "Latest Discussions")}
