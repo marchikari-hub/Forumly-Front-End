@@ -5,7 +5,8 @@ import styles from "../profile.module.css";
 
 type HeroProps = {
   nama: string;
-  email: string;
+  email?: string;
+  bergabung?: string;
   foto: string;
   jumlahPost: number;
   onGantiFoto: (file: File) => void;
@@ -15,6 +16,7 @@ type HeroProps = {
 export default function Hero({
   nama,
   email,
+  bergabung,
   foto,
   jumlahPost,
   onGantiFoto,
@@ -39,7 +41,8 @@ export default function Hero({
 
       <div className={styles.info}>
         <h1 className={styles.nama}>{nama}</h1>
-        <p className={styles.email}>{email}</p>
+        {email && <p className={styles.email}>{email}</p>}
+        {bergabung && <p className={styles.email} style={{ fontSize: "0.9rem" }}>{bergabung}</p>}
         <p className={styles.statistik}>
           <span className={styles.angka}>{jumlahPost}</span> Post
           <span className={styles.angka} style={{ marginLeft: 30 }}>0</span> Komunitas
