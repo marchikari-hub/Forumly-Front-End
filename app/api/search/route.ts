@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
+import { ITEM_COLUMNS, rowToItem } from "@/lib/items";
 import type { CommentHit, Item, UserHit } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -12,43 +13,14 @@ export async function GET(req: Request) {
 
   const rows = db
     .prepare(
-      `SELECT i.*,
-        (SELECT COUNT(*) FROM reactions r WHERE r.item_id=i.id AND r.type='like') AS likes,
-        (SELECT COUNT(*) FROM reactions r WHERE r.item_id=i.id AND r.type='dislike') AS dislikes,
-        (SELECT COUNT(*) FROM comments c WHERE c.item_id=i.id) AS ccount,
-        EXISTS(SELECT 1 FROM reactions r WHERE r.item_id=i.id AND r.type='like' AND r.user=?) AS liked,
-        EXISTS(SELECT 1 FROM reactions r WHERE r.item_id=i.id AND r.type='dislike' AND r.user=?) AS disliked,
-        EXISTS(SELECT 1 FROM joined j WHERE j.item_id=i.id AND j.user=?) AS joined
+      `SELECT ${ITEM_COLUMNS}
        FROM items i
        WHERE (? = '' OR lower(i.title || ' ' || ifnull(i.content,'') || ' ' || ifnull(i.title_en,'') || ' ' || ifnull(i.content_en,'') || ' ' || ifnull(i.community,'') || ' ' || ifnull(i.meta,'')) LIKE ? ESCAPE '\\')
        ORDER BY i.created_at DESC, i.id DESC`
     )
-    .all(me, me, me, q, like) as any[];
+    .all(me, me, me, me, q, like) as any[];
 
-  const items: Item[] = rows.map((r) => ({
-    id: r.id,
-    category: r.category,
-    community: r.community,
-    meta: r.meta,
-    title: r.title,
-    content: r.content || "",
-    titleEn: r.title_en || r.title,
-    contentEn: r.content_en || r.content || "",
-    metaEn: r.meta_en || r.meta,
-    imageUrl: r.image_url ?? null,
-    videoUrl: r.video_url ?? null,
-    kind: r.kind,
-    hasMedia: !!r.media_type,
-    mediaType: r.media_type,
-    mediaName: r.media_name,
-    likes: r.base_likes + r.likes,
-    dislikes: r.dislikes,
-    commentCount: r.ccount,
-    liked: !!r.liked,
-    disliked: !!r.disliked,
-    joined: !!r.joined,
-    mine: !!me && r.category === "posts" && r.author === me && !r.source_id,
-  }));
+  const items: Item[] = rows.map((r) => rowToItem(r, me));
 
   const users = db
     .prepare(

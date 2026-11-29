@@ -33,6 +33,7 @@ export type Item = {
   liked: boolean;
   disliked: boolean;
   joined: boolean;
+  favorited: boolean;
   mine: boolean;
 };
 
