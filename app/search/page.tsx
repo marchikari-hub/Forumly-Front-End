@@ -7,7 +7,7 @@ import { useForumContent } from "../components/ForumContent";
 import "./search.css";
 
 type Tab = "all" | "posts" | "community" | "comments" | "users";
-type Sort = "newest" | "popular" | "commented";
+type Sort = "newest" | "oldest" | "popular" | "commented" | "az" | "mostPosts" | "mostComments";
 
 function SearchView() {
   const router = useRouter();
@@ -137,12 +137,60 @@ function SearchView() {
 
   const filteredItems =
     tab === "all" ? items : tab === "posts" || tab === "community" ? items.filter((i) => i.category === tab) : [];
-  const shownItems =
-    sort === "popular"
-      ? [...filteredItems].sort((a, b) => b.likes - a.likes)
-      : sort === "commented"
-        ? [...filteredItems].sort((a, b) => b.commentCount - a.commentCount)
-        : filteredItems;
+
+  // Opsi urutan menyesuaikan tab yang sedang aktif.
+  const sortOptions: [Sort, string][] =
+    tab === "users"
+      ? [
+          ["az", t("Nama A–Z", "Name A–Z")],
+          ["mostPosts", t("Terbanyak postingan", "Most posts")],
+          ["mostComments", t("Terbanyak komentar", "Most comments")],
+        ]
+      : tab === "comments"
+        ? [
+            ["newest", t("Terbaru", "Newest")],
+            ["oldest", t("Terlama", "Oldest")],
+            ["az", t("Penulis A–Z", "Author A–Z")],
+          ]
+        : tab === "community"
+          ? [
+              ["newest", t("Terbaru", "Newest")],
+              ["az", t("Nama A–Z", "Name A–Z")],
+            ]
+          : [
+              ["newest", t("Terbaru", "Newest")],
+              ["popular", t("Terpopuler", "Most liked")],
+              ["commented", t("Terbanyak komentar", "Most commented")],
+            ];
+  // Kalau opsi yang dipilih tidak ada di tab ini, pakai opsi pertama.
+  const activeSort: Sort = sortOptions.some(([k]) => k === sort) ? sort : sortOptions[0][0];
+
+  const sortKey = (it: Item) =>
+    it.category === "community" ? it.community : lang === "en" ? it.titleEn : it.title;
+
+  const shownItems = [...filteredItems].sort((a, b) => {
+    if (activeSort === "popular") return b.likes - a.likes;
+    if (activeSort === "commented") return b.commentCount - a.commentCount;
+    if (activeSort === "az") return sortKey(a).localeCompare(sortKey(b));
+    return 0; // "newest": urutan dari server sudah terbaru dulu
+  });
+
+  const shownComments = [...commentHits].sort((a, b) =>
+    activeSort === "oldest"
+      ? a.id - b.id
+      : activeSort === "az"
+        ? a.author.localeCompare(b.author)
+        : b.id - a.id
+  );
+
+  const shownUsers = [...users].sort((a, b) =>
+    activeSort === "mostPosts"
+      ? b.posts - a.posts
+      : activeSort === "mostComments"
+        ? b.comments - a.comments
+        : a.username.localeCompare(b.username)
+  );
+
   const showComments = tab === "all" || tab === "comments";
   const showUsers = tab === "all" || tab === "users";
   const isEmpty =
@@ -221,10 +269,10 @@ function SearchView() {
 
         <div className="sr-sort-row">
           <label htmlFor="sr-sort">{t("Urutkan", "Sort by")}</label>
-          <select id="sr-sort" className="sr-sort-select" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="newest">{t("Terbaru", "Newest")}</option>
-            <option value="popular">{t("Terpopuler", "Most liked")}</option>
-            <option value="commented">{t("Terbanyak komentar", "Most commented")}</option>
+          <select id="sr-sort" className="sr-sort-select" value={activeSort} onChange={(e) => setSort(e.target.value as Sort)}>
+            {sortOptions.map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
           </select>
         </div>
 
@@ -280,7 +328,7 @@ function SearchView() {
           ))}
 
           {showComments &&
-            commentHits.map((c) => (
+            shownComments.map((c) => (
               <div key={`c-${c.id}`} className="sr-card">
                 <div className="sr-card-header">
                   <span className="sr-subreddit">{c.author}</span>
@@ -296,7 +344,7 @@ function SearchView() {
             ))}
 
           {showUsers &&
-            users.map((u) => (
+            shownUsers.map((u) => (
               <div key={u.username} className="sr-card">
                 <div className="sr-card-header">
                   <span className="sr-subreddit">u/{u.username}</span>
