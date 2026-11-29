@@ -72,7 +72,7 @@ export default function CreatePostPage() {
     if (res.status === 401) return router.push("/login");
     if (!res.ok) return alert((await res.json()).error || t("Gagal membuat post.", "Failed to create post."));
     alert(t(`Post berhasil dibuat di ${community}!`, `Post created in ${community}!`));
-    router.push("/search?q=" + encodeURIComponent(title.trim()));
+    window.location.href = "/";
   };
 
   const tabs: [Tab, string][] = [

@@ -86,6 +86,23 @@ export function ForumContentProvider({
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    fetch("/api/feed", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((dbPosts: ForumPost[]) => {
+        if (cancelled || !Array.isArray(dbPosts)) return;
+        setPosts((prev) => [
+          ...dbPosts,
+          ...prev.filter((p) => !String(p.id).startsWith("db-")),
+        ]);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  
+  useEffect(() => {
     if (!reportNotice) return;
     const timer = setTimeout(() => setReportNotice(null), 2600);
     return () => clearTimeout(timer);
