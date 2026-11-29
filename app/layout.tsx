@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
-import AppShell from "./components/appshell";
+import AppShell from "./components/AppShell";
 import { ForumContentProvider } from "./components/ForumContent";
 
 const geistSans = localFont({
